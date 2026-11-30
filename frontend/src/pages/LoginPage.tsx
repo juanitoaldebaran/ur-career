@@ -31,12 +31,12 @@ export default function LoginPage() {
 
   return (
     <AuthShell
-      title="Welcome back"
-      subtitle="Log in to continue your journey."
+      title="Log in"
+      subtitle="Pick up your roadmap, practice and CV where you left them."
       footer={
         <>
           New here?{' '}
-          <Link to="/register" className="font-semibold text-brand hover:underline">
+          <Link to="/register" className="inline-flex min-h-11 items-center font-semibold text-brand underline-offset-4 hover:underline">
             Create an account
           </Link>
         </>
