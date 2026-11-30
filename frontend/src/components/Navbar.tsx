@@ -51,6 +51,15 @@ export default function Navbar() {
   }, [pathname])
 
   useEffect(() => {
+    const desktop = window.matchMedia('(min-width: 768px)')
+    const onChange = () => {
+      if (desktop.matches) setMobileOpen(false)
+    }
+    desktop.addEventListener('change', onChange)
+    return () => desktop.removeEventListener('change', onChange)
+  }, [])
+
+  useEffect(() => {
     if (!mobileOpen) return
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') setMobileOpen(false)
@@ -80,9 +89,11 @@ export default function Navbar() {
         transition={{ duration: reduce ? 0 : 0.5, ease: EASE }}
         className="@container pointer-events-none fixed inset-x-0 top-4 z-20 flex justify-center pl-[calc(var(--sidebar-w,0px)_+_1rem)] pr-4 transition-[padding-left] duration-200 ease-out motion-reduce:transition-none"
       >
-        <div className="pointer-events-auto flex w-full max-w-full items-center justify-between gap-1 rounded-full border border-line/80 bg-transparent p-1.5 backdrop-blur-md md:w-auto md:justify-start">
+        <div className={`pointer-events-auto flex w-full max-w-full items-center justify-between gap-1 rounded-full border border-line/80 p-1.5 backdrop-blur-md md:w-auto md:justify-start md:bg-transparent ${
+            mobileOpen ? 'bg-white' : 'bg-transparent'
+          }`}>
           <div className="flex items-center pl-2.5 pr-1">
-            <Logo labelClassName="hidden @[30rem]:inline" />
+            <Logo className="max-md:min-h-11" labelClassName="md:hidden md:@[30rem]:inline" />
           </div>
 
           <Divider />
@@ -130,21 +141,19 @@ export default function Navbar() {
             whileTap={{ scale: 0.92 }}
             onClick={() => setMobileOpen((value) => !value)}
             className="flex h-11 w-11 items-center justify-center rounded-full text-slate-700 transition-colors hover:bg-ink/5 md:hidden"
-            aria-label="Toggle navigation menu"
+            aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={mobileOpen}
+            aria-controls="mobile-menu"
           >
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
               <motion.path
-                animate={mobileOpen ? { d: 'M6 6l12 12' } : { d: 'M4 7h16' }}
+                initial={false}
+                animate={mobileOpen ? { d: 'M6 6l12 12' } : { d: 'M4 8h16' }}
                 transition={{ duration: 0.25 }}
               />
               <motion.path
-                animate={{ opacity: mobileOpen ? 0 : 1 }}
-                transition={{ duration: 0.15 }}
-                d="M4 12h16"
-              />
-              <motion.path
-                animate={mobileOpen ? { d: 'M18 6L6 18' } : { d: 'M4 17h16' }}
+                initial={false}
+                animate={mobileOpen ? { d: 'M18 6L6 18' } : { d: 'M4 16h16' }}
                 transition={{ duration: 0.25 }}
               />
             </svg>
@@ -160,61 +169,58 @@ export default function Navbar() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
+              transition={{ duration: reduce ? 0 : 0.2 }}
               onClick={() => setMobileOpen(false)}
-              className="fixed inset-0 z-10 bg-ink/20 backdrop-blur-sm md:hidden"
+              className="fixed inset-0 z-10 bg-ink/40 md:hidden"
             />
             <motion.div
               key="panel"
-              initial={{ opacity: 0, y: -16, scale: 0.97 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -12, scale: 0.97 }}
-              transition={{ duration: 0.28, ease: EASE }}
-              style={{ transformOrigin: 'top center' }}
-              className="fixed inset-x-4 top-20 z-10 flex flex-col gap-1 rounded-2xl border border-line bg-white p-3 md:hidden"
+              id="mobile-menu"
+              initial={{ opacity: 0, y: reduce ? 0 : -8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: reduce ? 0 : -8 }}
+              transition={{ duration: reduce ? 0 : 0.2, ease: EASE }}
+              // Any choice closes the menu, including the page you are already on.
+              onClick={(event) => {
+                if ((event.target as HTMLElement).closest('a, button')) setMobileOpen(false)
+              }}
+              className="fixed inset-x-4 top-[5.25rem] z-10 max-h-[calc(100svh-6.25rem)] overflow-y-auto rounded-3xl border border-line bg-white p-2 md:hidden"
             >
-              {NAV_ITEMS.map((navItem, index) => {
-                const active = isActivePath(pathname, navItem.to)
-                return (
-                  <motion.div
-                    key={navItem.to}
-                    initial={{ opacity: 0, x: -12 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.05 + index * 0.05, duration: 0.3, ease: EASE }}
-                  >
-                    <NavLink
-                      to={navItem.to}
-                      className={`flex items-center justify-between rounded-xl px-3 py-3 text-sm font-medium transition-colors ${
-                        active
-                          ? 'bg-brand text-white'
-                          : 'text-slate-700 hover:bg-slate-100 active:bg-slate-100'
-                      }`}
-                    >
-                      {navItem.label}
-                      <svg viewBox="0 0 24 24" className="h-4 w-4 opacity-50" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M9 6l6 6-6 6" />
-                      </svg>
-                    </NavLink>
-                  </motion.div>
-                )
-              })}
+              <nav aria-label="Primary">
+                <ul className="flex flex-col gap-0.5">
+                  {NAV_ITEMS.map((item) => {
+                    const active = isActivePath(pathname, item.to)
+                    return (
+                      <li key={item.to}>
+                        <NavLink
+                          to={item.to}
+                          className={`flex min-h-13 items-center gap-3.5 rounded-2xl px-4 text-base font-medium transition-colors ${
+                            active ? 'bg-brand text-white' : 'text-ink hover:bg-brand-soft active:bg-brand-soft'
+                          }`}
+                        >
+                          <Icon name={item.icon} className={`h-5 w-5 shrink-0 ${active ? 'text-white' : 'text-brand'}`} />
+                          {item.label}
+                        </NavLink>
+                      </li>
+                    )
+                  })}
+                </ul>
+              </nav>
 
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.3 }}
-                className="mt-1 flex flex-col gap-1 border-t border-line pt-3"
-              >
+              <div className="mt-2 border-t border-line px-2 pb-2 pt-3">
                 {user ? (
                   <UserMenu inline />
                 ) : (
-                  <Link
-                    to="/login"
-                    className="btn btn-primary w-full"
-                  >
-                    Sign in
-                  </Link>
+                  <div className="grid grid-cols-2 gap-2">
+                    <Link to="/register" className="btn btn-ghost min-h-12 !px-3">
+                      Create account
+                    </Link>
+                    <Link to="/login" className="btn btn-primary min-h-12">
+                      Sign in
+                    </Link>
+                  </div>
                 )}
-              </motion.div>
+              </div>
             </motion.div>
           </>
         )}
