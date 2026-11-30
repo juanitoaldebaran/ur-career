@@ -38,17 +38,17 @@ export default function UserMenu({ inline = false }: UserMenuProps) {
 
   if (inline) {
     return (
-      <div className="flex items-center gap-3 px-1">
-        <Link to="/profile" className="flex min-w-0 flex-1 items-center gap-3" aria-label="View profile">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ink text-sm font-semibold text-white">
+      <div className="flex flex-col gap-3">
+        <Link to="/profile" className="flex min-h-12 min-w-0 items-center gap-3 rounded-2xl px-2 active:bg-brand-soft">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ink text-sm font-semibold text-white">
             {initial}
           </span>
-          <span className="min-w-0 flex-1 truncate text-sm text-slate-500">{user.email}</span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-base font-medium text-ink">Profile</span>
+            <span className="block truncate text-sm text-slate-600">{user.email}</span>
+          </span>
         </Link>
-        <button
-          onClick={() => void logout()}
-          className="rounded-lg px-3 py-1.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100"
-        >
+        <button onClick={() => void logout()} className="btn btn-ghost min-h-12 w-full">
           Log out
         </button>
       </div>
