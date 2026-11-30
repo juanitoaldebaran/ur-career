@@ -41,12 +41,12 @@ export default function RegisterPage() {
 
   return (
     <AuthShell
-      title="Create your account"
-      subtitle="Start building your career path in minutes."
+      title="Create account"
+      subtitle="Save your roadmap progress, practice scores and CV."
       footer={
         <>
           Already have an account?{' '}
-          <Link to="/login" className="font-semibold text-brand hover:underline">
+          <Link to="/login" className="inline-flex min-h-11 items-center font-semibold text-brand underline-offset-4 hover:underline">
             Log in
           </Link>
         </>
@@ -65,8 +65,10 @@ export default function RegisterPage() {
         />
         <div className="flex flex-col gap-1.5">
           <PasswordField label="Confirm password" value={confirmPassword} onChange={setConfirmPassword} autoComplete="new-password" required />
-          {passwordsMatch && <p className="text-xs text-brand">Passwords match.</p>}
-          {passwordsMismatch && <p className="text-xs text-red-600">Passwords do not match.</p>}
+          <div aria-live="polite">
+            {passwordsMatch && <p className="text-sm text-brand">Passwords match.</p>}
+            {passwordsMismatch && <p className="text-sm text-red-700">Passwords do not match.</p>}
+          </div>
         </div>
 
         {error && (

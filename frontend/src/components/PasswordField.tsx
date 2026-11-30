@@ -36,14 +36,14 @@ export default function PasswordField({
           minLength={minLength}
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className="input pr-11"
+          className="input pr-12"
         />
         <button
           type="button"
           onClick={() => setVisible((v) => !v)}
           aria-label={visible ? 'Hide password' : 'Show password'}
           aria-pressed={visible}
-          className="absolute right-2.5 flex h-7 w-7 items-center justify-center rounded-md text-slate-400 transition-colors hover:text-ink"
+          className="absolute right-0.5 flex h-11 w-11 items-center justify-center rounded-lg text-slate-500 transition-colors hover:text-ink"
         >
           {visible ? (
             <svg
@@ -79,7 +79,7 @@ export default function PasswordField({
           )}
         </button>
       </span>
-      {helperText && <span className="text-xs text-slate-400">{helperText}</span>}
+      {helperText && <span className="text-sm text-slate-600">{helperText}</span>}
     </div>
   )
 }
