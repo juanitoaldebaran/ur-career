@@ -76,7 +76,6 @@ Backend domains under `internal/`: `auth`, `profile`, `roadmap` (with `seed/`), 
 ## Local setup
 
 ```bash
-# Redis (optional; the app runs without it)
 docker compose up -d
 
 # Backend: create backend/.env first
